@@ -31,6 +31,7 @@ class Client:
         additional_headers: dict | None = None,
     ) -> httpx.Response:
         try:
+            body_bytes = None
             if self.keypair:
                 # For GET requests with params, sign the full params data (before filtering)
                 # For POST requests with body, sign the body data
@@ -53,7 +54,9 @@ class Client:
                 filtered_params = {k: v for k, v in params.items() if v is not None}
                 request_kwargs["params"] = filtered_params
             if body is not None:
-                request_kwargs["json"] = body
+                if body_bytes is None:
+                    body_bytes = create_message_body(data=body)
+                request_kwargs["content"] = body_bytes
 
             response = await self.client.request(method, f"{self.url}{path}", **request_kwargs)
             response.raise_for_status()
