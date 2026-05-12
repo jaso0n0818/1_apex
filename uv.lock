@@ -164,7 +164,11 @@ wheels = [
 
 [[package]]
 name = "apex"
+<<<<<<< HEAD
 version = "4.1.26"
+=======
+version = "4.1.20"
+>>>>>>> origin/main
 source = { virtual = "." }
 
 [[package]]
@@ -399,7 +403,11 @@ wheels = [
 
 [[package]]
 name = "cli"
+<<<<<<< HEAD
 version = "4.1.26"
+=======
+version = "4.1.20"
+>>>>>>> origin/main
 source = { editable = "src/cli" }
 dependencies = [
     { name = "async-substrate-interface" },
@@ -451,7 +459,11 @@ wheels = [
 
 [[package]]
 name = "common"
+<<<<<<< HEAD
 version = "4.1.26"
+=======
+version = "4.1.20"
+>>>>>>> origin/main
 source = { editable = "shared/common" }
 dependencies = [
     { name = "bittensor-wallet" },
@@ -478,7 +490,11 @@ requires-dist = [
 
 [[package]]
 name = "competition"
+<<<<<<< HEAD
 version = "4.1.26"
+=======
+version = "4.1.20"
+>>>>>>> origin/main
 source = { editable = "shared/competition" }
 
 [[package]]
@@ -1609,7 +1625,11 @@ wheels = [
 
 [[package]]
 name = "validator"
+<<<<<<< HEAD
 version = "4.1.26"
+=======
+version = "4.1.20"
+>>>>>>> origin/main
 source = { editable = "src/validator" }
 dependencies = [
     { name = "aiohttp" },

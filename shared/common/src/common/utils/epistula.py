@@ -26,7 +26,9 @@ class EpistulaError(BaseModel):
 class EpistulaHeaders(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
+    version: str = Field(default="2", alias="Epistula-Version")
     timestamp: str = Field(default_factory=lambda: str(time.time()), alias="Epistula-Timestamp")
+    uuid: str = Field(default_factory=lambda: str(uuid.uuid4()), alias="Epistula-Uuid")
     signed_by: str = Field(..., alias="Epistula-Signed-By")
     request_signature: str = Field(..., alias="Epistula-Request-Signature")
     request_id: str = Field(default_factory=lambda: str(uuid.uuid4()), alias=HEADER_REQUEST_ID)
@@ -61,11 +63,14 @@ class EpistulaHeaders(BaseModel):
 
         if timestamp + timeout < now:
             raise ValueError("Request is too stale")
-        message = f"{sha256(body).hexdigest()}.{self.timestamp}."
+        message = f"{sha256(body).hexdigest()}.{self.uuid}.{self.timestamp}."
 
         verified = keypair.verify(message, self.request_signature)
         if not verified:
-            raise ValueError("Signature Mismatch")
+            legacy_message = f"{sha256(body).hexdigest()}.{self.timestamp}."
+            verified = keypair.verify(legacy_message, self.request_signature)
+            if not verified:
+                raise ValueError("Signature Mismatch")
 
 
 def generate_header(
@@ -86,16 +91,19 @@ def generate_header(
     """
     timestamp = round(time.time() * 1000)
     timestampInterval = ceil(timestamp / 1e4) * 1e4
+    request_uuid = str(uuid.uuid4())
 
     # Create message for signing with optional signed_for
-    message = f"{sha256(body).hexdigest()}.{timestamp}.{signed_for or ''}"
+    message = f"{sha256(body).hexdigest()}.{request_uuid}.{timestamp}.{signed_for or ''}"
 
     headers = {
+        "Epistula-Version": "2",
         "Epistula-Timestamp": str(timestamp),
+        "Epistula-Uuid": request_uuid,
         "Epistula-Signed-By": hotkey.ss58_address,
         "Epistula-Request-Signature": "0x" + hotkey.sign(message).hex(),
         "X-Spec-Version": str(common_settings.__SPEC_VERSION__),
-        HEADER_REQUEST_ID: str(uuid.uuid4()),
+        HEADER_REQUEST_ID: request_uuid,
     }
 
     # Only add signed_for related headers if it's specified
